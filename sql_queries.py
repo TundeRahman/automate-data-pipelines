@@ -20,11 +20,9 @@ IAM_ROLE = config.get("IAM_ROLE", "IAM_ROLE")  # Load IAM_ROLE
 DWH_PORT = DWH_PORT.strip('"')  # Remove quotes if present
 DWH_PORT = int(DWH_PORT)
 
-# IAM_ROLE='arn:aws:iam::814212736599:role/myRedshiftRole_babs'
 
 # Create connection string
 conn_string = "postgresql://{}:{}@{}:{}/{}".format(DWH_DB_USER, DWH_DB_PASSWORD, HOST, DWH_PORT, DWH_DB)
-print("Connection String:", conn_string)
 
 # DROP TABLES
 

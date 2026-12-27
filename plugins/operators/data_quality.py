@@ -21,7 +21,8 @@ class DataQualityOperator(BaseOperator):
         self.log.info(f"Running data quality checks on table {self.table}")
         redshift = PostgresHook(postgres_conn_id=self.conn_id)
 
-        # Check 1: Table is not empty        records = redshift.get_records(f"SELECT COUNT(*) FROM {self.table}")
+        # Check 1: Table is not empty
+        records = redshift.get_records(f"SELECT COUNT(*) FROM {self.table}")
         if not records or records[0][0] < 1:
             raise ValueError(f"Data quality check failed: {self.table} is empty!")
 

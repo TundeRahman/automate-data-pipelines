@@ -1,125 +1,67 @@
-# Automate Data Pipelines with Apache Airflow
+# Automated Data Pipeline with Apache Airflow
 
-A Udacity Data Engineering project that builds automated, monitored, and reusable data pipelines using Apache Airflow to load and transform data in Amazon Redshift.
+**Replacing manual data loads with a scheduled process that checks its own work.**
 
-## Project Overview
+If someone on your team exports, cleans and uploads the same data every day or week, that is time lost and a chance for mistakes. This project shows how I design a pipeline to do that work on a schedule and stop when something looks wrong.
 
-This project implements an ETL pipeline for a music streaming company (Sparkify) that ingests JSON log and song data from Amazon S3 into a Redshift data warehouse using custom Airflow operators.
+## The business problem
 
-## Pipeline Architecture
+A music streaming company (Sparkify, a fictional company) collects user activity and song data in cloud storage. Its analysts need that data in a warehouse, up to date and reliable, without anyone loading it by hand.
 
-```
-Begin_execution
-    |
-    +---> Stage_events --+
-    |                    +--> Load_songplays_fact_table
-    +---> Stage_songs ---+
-                              |
-              +---------------+---------------+--------+
-              |               |               |        |
-        Load_users    Load_songs    Load_artists    Load_time
-              |               |               |        |
-              +---------------+---------------+--------+
-                              |
-                    Run_data_quality_checks
-                              |
-                        End_execution
-```
-
-## Tech Stack
-
-- **Apache Airflow 2.6.0** - workflow orchestration
-- **Amazon Redshift Serverless** - cloud data warehouse
-- **Amazon S3** - raw data storage (JSON log and song files)
-- **Docker / Docker Compose** - local Airflow environment
-- **Python 3**
-
-## Project Structure
+## What I designed
 
 ```
-.
-├── dags/
-│   ├── final_project.py        # Main DAG definition
-│   └── default-args.py         # Default arguments reference
-├── plugins/
-│   ├── operators/
-│   │   ├── stage_redshift.py   # Stages JSON data from S3 to Redshift
-│   │   ├── load_fact.py        # Loads the songplays fact table
-│   │   ├── load_dimension.py   # Loads dimension tables (users, songs, artists, time)
-│   │   └── data_quality.py     # Runs data quality checks
-│   └── helpers/
-│       └── sql_queries.py      # SQL INSERT queries for each table
-├── create_table.py             # Script to create Redshift tables
-├── sql_queries.py              # Additional SQL queries
-├── dwh.cfg                     # Redshift cluster configuration
-├── Dockerfile                  # Custom Airflow image
-└── docker-compose.yaml         # Airflow services (webserver, scheduler, worker, etc.)
+Raw files (Amazon S3)
+   → Load into staging tables
+   → Build the main activity table
+   → Build users, songs, artists and time tables
+   → Check data quality
+   → Ready for analysis
 ```
 
-## Custom Operators
-
-| Operator | Description |
+| Design choice | Why it matters to a business |
 |---|---|
-| `StageToRedshiftOperator` | Copies JSON data from S3 to Redshift staging tables using `COPY` with IAM Role or temp credentials |
-| `LoadFactOperator` | Inserts data into the `songplays` fact table with optional truncate-insert mode |
-| `LoadDimensionOperator` | Inserts data into dimension tables (`users`, `songs`, `artists`, `time`) with append or truncate-insert mode |
-| `DataQualityOperator` | Validates that tables are non-empty and checks for NULL values in key columns |
+| Runs every hour on a schedule | Reports don't wait for someone to remember a task |
+| Each step waits for the one before it | Incomplete data doesn't move forward |
+| Quality checks at the end | Empty tables or missing values stop the run, instead of reaching a report |
+| Reusable building blocks | New data sources can be added without starting again |
+| Every step is logged | When something fails, you can see where |
 
-## Data Model
+**Tools:** Apache Airflow, Amazon Redshift, Amazon S3, Docker, Python and SQL
 
-The pipeline populates a star schema in Redshift:
+## How this applies to your business
 
-- **Fact table:** `songplays`
-- **Dimension tables:** `users`, `songs`, `artists`, `time`
-- **Staging tables:** `staging_events`, `staging_songs`
+- **Finance:** daily transactions loaded and checked before the morning report
+- **Retail:** sales and stock combined from several systems
+- **Operations:** regular exports replaced with a scheduled process
+- **Any team with spreadsheets:** fewer manual steps and fewer copy-and-paste errors
 
-## Getting Started
+## What I would add for a production client
 
-### Prerequisites
+- Load only new records, instead of rebuilding the tables on every run
+- Keep one record per user and artist, removing repeats from the source data
+- Automatic retries, with email or Slack alerts on failure
+- Quality checks on every table, not only the main one
+- Passwords and access settings kept in a secrets manager
+- Automated tests before each release
 
-- Docker and Docker Compose
-- AWS account with Redshift and S3 access
-- An IAM role with S3 read permissions attached to your Redshift cluster
+## Project status
 
-### Setup
+This began as course work and was reviewed and corrected in December 2026. The pipeline loads in Airflow 2.6, and its steps and quality checks were tested with a simulated database, not a live Redshift warehouse. Setup details and the data model are in the [technical notes](docs/technical-notes.md).
 
-1. Clone the repo:
-   ```bash
-   git clone https://github.com/TundeRahman/automate-data-pipelines.git
-   cd automate-data-pipelines
-   ```
+| Location | Contents |
+|---|---|
+| `dags/final_project.py` | The pipeline and the order of its steps |
+| `plugins/operators/` | Reusable components for loading and checking data |
+| `plugins/helpers/` | SQL that builds each table |
+| `create_table.py` | Creates the warehouse tables |
 
-2. Configure `dwh.cfg` with your Redshift cluster details:
-   ```ini
-   [CLUSTER]
-   HOST=<your-redshift-endpoint>
-   DWH_DB=<database-name>
-   DWH_DB_USER=<username>
-   DWH_DB_PASSWORD=<password>
-   DWH_PORT=5439
+## About this project
 
-   [IAM_ROLE]
-   IAM_ROLE=<your-iam-role-arn>
-   ```
+Built for Udacity's Data Engineering with AWS Nanodegree, using course-provided data. It is a demonstration, not client work.
 
-3. Start Airflow:
-   ```bash
-   docker-compose up
-   ```
+## Work with me
 
-4. Open the Airflow UI at `http://localhost:8080` (default credentials: `airflow` / `airflow`).
+I'm Babs (Tunde Rahman), a data analytics consultant and CBAP-certified business analyst based in Calgary, Canada.
 
-5. Configure Airflow connections:
-   - `redshift` - PostgreSQL connection to your Redshift cluster
-   - `aws_credentials` - AWS connection with your access key and secret
-
-6. Create Redshift tables:
-   ```bash
-   python create_table.py
-   ```
-
-7. Enable and trigger the `final_project` DAG in the Airflow UI.
-
-## DAG Schedule
-
-The pipeline runs **hourly** (`0 * * * *`), loading new event and song data on each run.
+[babsanalytics.com](https://babsanalytics.com) · [LinkedIn](https://linkedin.com/in/tundehassanrahman)
