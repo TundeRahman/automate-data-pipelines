@@ -13,6 +13,7 @@ class StageToRedshiftOperator(BaseOperator):
     """
 
     ui_color = '#358140'
+    template_fields = ("iam_role_arn",)
     
     @apply_defaults
     def __init__(self,

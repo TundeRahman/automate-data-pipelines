@@ -1,3 +1,4 @@
+from datetime import timedelta
 import pendulum
 from airflow.operators.bash import BashOperator
 from airflow.models.dag import DAG
@@ -17,5 +18,5 @@ with DAG(
     dag_id="test_dag",
     default_args=default_arguments,
 ):
-    op = BashOperator(task_id="hello_world", bash_command="Hello World!")
+    op = BashOperator(task_id="hello_world", bash_command="echo Hello World!")
     print(op.retries)  # 2

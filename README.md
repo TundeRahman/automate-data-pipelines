@@ -38,7 +38,8 @@ Raw files (Amazon S3)
 
 ## What I would add for a production client
 
-- Load only new records, so repeated runs don't create duplicates
+- Load only new records, instead of rebuilding the tables on every run
+- Keep one record per user and artist, removing repeats from the source data
 - Automatic retries, with email or Slack alerts on failure
 - Quality checks on every table, not only the main one
 - Passwords and access settings kept in a secrets manager
@@ -46,7 +47,7 @@ Raw files (Amazon S3)
 
 ## Project status
 
-This repository is a snapshot of course work. It shows the design and the custom components, and needs a few small code fixes before it will run. Setup details and the data model are in the [technical notes](docs/technical-notes.md).
+This began as course work and was reviewed and corrected in December 2026. The pipeline loads in Airflow 2.6, and its steps and quality checks were tested with a simulated database, not a live Redshift warehouse. Setup details and the data model are in the [technical notes](docs/technical-notes.md).
 
 | Location | Contents |
 |---|---|

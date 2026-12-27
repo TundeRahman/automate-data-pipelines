@@ -113,6 +113,9 @@ The pipeline populates a star schema in Redshift:
    - `redshift` - PostgreSQL connection to your Redshift cluster
    - `aws_credentials` - AWS connection with your access key and secret
 
+   Then add an Airflow variable (Admin > Variables):
+   - `redshift_iam_role_arn` - ARN of the IAM role Redshift uses to read from S3
+
 6. Create Redshift tables:
    ```bash
    python create_table.py
@@ -122,4 +125,4 @@ The pipeline populates a star schema in Redshift:
 
 ## DAG Schedule
 
-The pipeline runs **hourly** (`0 * * * *`), loading new event and song data on each run.
+The pipeline runs **hourly** (`0 * * * *`), reloading the staging tables and rebuilding the fact and dimension tables on each run.
