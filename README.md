@@ -2,7 +2,7 @@
 
 **Replacing manual data loads with a scheduled process that checks its own work.**
 
-If someone on your team exports, cleans and uploads the same data every day or week, that is time lost and a chance for mistakes. This project shows how I design a pipeline to do that work on a schedule and raise an alert when something is wrong.
+If someone on your team exports, cleans and uploads the same data every day or week, that is time lost and a chance for mistakes. This project shows how I design a pipeline to do that work on a schedule and stop when something looks wrong.
 
 ## The business problem
 
